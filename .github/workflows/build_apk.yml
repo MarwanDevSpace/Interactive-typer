@@ -17,14 +17,16 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      - name: Initialize missing Android launcher resources
-        run: flutter create --platforms=android --org com.thikrayat .
-      - name: Get dependencies
-        run: flutter pub get
-      - name: Build Release APK
-        run: flutter build apk --release
+      - name: Initialize Android scaffolding & build Release APK
+        run: |
+          if [ -f "thikrayat_kitabiya/pubspec.yaml" ]; then
+            cd thikrayat_kitabiya
+          fi
+          flutter create --platforms=android --org com.thikrayat --project-name thikrayat_kitabiya .
+          flutter pub get
+          flutter build apk --release
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: thikrayat-kitabiya-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: "**/build/app/outputs/flutter-apk/app-release.apk"
