@@ -1,0 +1,30 @@
+name: Build ذكريات كتابية Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+      - name: Initialize missing Android launcher resources
+        run: flutter create --platforms=android --org com.thikrayat .
+      - name: Get dependencies
+        run: flutter pub get
+      - name: Build Release APK
+        run: flutter build apk --release
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: thikrayat-kitabiya-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
