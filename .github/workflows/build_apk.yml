@@ -17,12 +17,24 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      - name: Initialize Android scaffolding & build Release APK
+      - name: Unpack & Build ذكريات كتابية Release APK
         run: |
+          if [ -f "thikrayat_kitabiya_flutter.zip" ]; then
+            unzip -o thikrayat_kitabiya_flutter.zip
+          fi
           if [ -f "thikrayat_kitabiya/pubspec.yaml" ]; then
             cd thikrayat_kitabiya
           fi
+          if [ ! -f "lib/screens/typewriter_home_screen.dart" ]; then
+            echo "ERROR: Project files not found! Upload thikrayat_kitabiya_flutter.zip to the repo root."
+            exit 1
+          fi
+          cp android/app/src/main/AndroidManifest.xml /tmp/custom_manifest.xml || true
+          rm -rf android
           flutter create --platforms=android --org com.thikrayat --project-name thikrayat_kitabiya .
+          if [ -f "/tmp/custom_manifest.xml" ]; then
+            cp /tmp/custom_manifest.xml android/app/src/main/AndroidManifest.xml
+          fi
           flutter pub get
           flutter build apk --release
       - name: Upload APK Artifact
